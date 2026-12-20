@@ -32,6 +32,61 @@ Choices in the Vite setup: linter = ESLint, DevTools = No, install and start now
 - localhost:5173: "this computer", on port 5173.
 - Linter (ESLint): checks code for likely mistakes without running it.
 - Git / commit: Git saves snapshots of my project; each snapshot is a commit.
+## Step 3–4: Git repo + Tailwind CSS
+
+**What we did and why**
+- Made the project a Git repo so every working step is saved as a commit.
+- Added Tailwind CSS so I can style elements with small ready-made classes
+  instead of writing separate CSS files.
+
+**Commands I ran**
+```
+git init                                  # make this folder a Git repo
+git add .                                 # stage all changed files
+git commit -m "message"                   # save a snapshot
+git status                                # see what's changed / untracked
+npm install tailwindcss @tailwindcss/vite # install Tailwind + Vite plugin
+rm src/App.css                            # delete a file (permanent!)
+ls src                                    # list files in a folder
+```
+
+**Key code**
+```js
+// vite.config.js
+import tailwindcss from '@tailwindcss/vite'  // load the Tailwind plugin
+export default defineConfig({
+  plugins: [react(), tailwindcss()],         // Vite runs React + Tailwind
+})
+```
+```css
+/* src/index.css */
+@import "tailwindcss";   /* pulls in all Tailwind classes */
+```
+```jsx
+// src/App.jsx
+function App() {                       // a component = function returning JSX
+  return (
+    <div className="min-h-screen bg-slate-100 p-8">   {/* full height, grey bg, padding */}
+      <h1 className="text-3xl font-bold text-blue-600">Assignment Dashboard</h1>
+    </div>
+  )
+}
+export default App                     // lets main.jsx import and show it
+```
+
+**New terms**
+- Repository (repo): a folder whose history Git tracks.
+- Staging area: changes picked with `git add`, waiting to be committed.
+- Untracked file: exists in the folder but Git isn't saving it yet.
+- Tailwind CSS: utility classes, each doing one style job (e.g. `p-8` = padding).
+- Plugin: an add-on that extends a tool (here, Vite).
+- Component: a function that returns JSX (what shows on screen).
+- JSX: HTML-like code written inside JavaScript.
+- className: JSX's version of `class` (`class` is reserved in JS).
+- export default: makes a component usable in other files.
+- Hot reload: Vite updates the page automatically when I save.
+- Parse error: code that breaks the language's grammar, so it can't be read.
+- Stack trace: list of functions running when an error happened.
 
 **Mistakes and fixes**
 - Typed `sudo dng install` → "command not found". It was a typo; the right
@@ -41,3 +96,6 @@ Choices in the Vite setup: linter = ESLint, DevTools = No, install and start now
 - `node -v` said "not found" in VS Code's terminal: my VS Code is a Flatpak,
   and its sandbox can't see system Node. Fix: run npm commands in the Fedora
   Terminal.
+  - PARSE_ERROR "Expected corresponding JSX closing tag for 'p'" at App.jsx:5.
+  I typed </p1> instead of </p>. JSX needs every tag closed with the exact
+  same name. Read the file:line:column in the error first.
