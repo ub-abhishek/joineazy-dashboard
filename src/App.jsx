@@ -1,35 +1,62 @@
 import { useState, useEffect } from "react"
 import users from "./data/users"
+import { loadAssignments } from "./utils/storage"
 
 function App() {
   const [currentUser, setCurrentUser] = useState(null)   // who is logged in
-  const [isLoading, setIsLoading] = useState(true)       // still checking storage?
+  const [assignments, setAssignments] = useState([])     // all assignments
+  const [isLoading, setIsLoading] = useState(true)       // still loading?
+  const [error, setError] = useState(null)               // error message, or null
 
-  // Runs once after the first draw: was someone logged in before?
+  // Runs once after the first draw: load saved user + assignments
   useEffect(() => {
-    const savedId = localStorage.getItem("currentUserId")   // e.g. "s3" or null
-    if (savedId !== null) {
-      const savedUser = users.find((user) => user.id === savedId)
-      if (savedUser !== undefined) {
-        setCurrentUser(savedUser)
+    try {
+      const savedId = localStorage.getItem("currentUserId")
+      if (savedId !== null) {
+        const savedUser = users.find((user) => user.id === savedId)
+        if (savedUser !== undefined) {
+          setCurrentUser(savedUser)
+        }
       }
+      setAssignments(loadAssignments())
+    } catch (err) {
+      setError("Saved data is damaged and could not be loaded.")
     }
-    setIsLoading(false)   // done checking
+    setIsLoading(false)
   }, [])
 
   function handleLogin(user) {
-    setCurrentUser(user)                             // update the screen
-    localStorage.setItem("currentUserId", user.id)   // remember it
+    setCurrentUser(user)
+    localStorage.setItem("currentUserId", user.id)
   }
 
   function handleLogout() {
-    setCurrentUser(null)                       // update the screen
-    localStorage.removeItem("currentUserId")   // forget it
+    setCurrentUser(null)
+    localStorage.removeItem("currentUserId")
   }
 
-  // While checking storage, show a loading message
+  // Wipe the broken data and reload the page with fresh seed data
+  function handleResetData() {
+    localStorage.removeItem("assignments")
+    window.location.reload()
+  }
+
   if (isLoading) {
     return <div className="min-h-screen bg-slate-100 p-8 text-slate-600">Loading...</div>
+  }
+
+  if (error !== null) {
+    return (
+      <div className="min-h-screen bg-slate-100 p-8">
+        <p className="text-red-600">{error}</p>
+        <button
+          onClick={handleResetData}
+          className="mt-4 rounded bg-blue-600 px-4 py-2 text-white"
+        >
+          Reset data
+        </button>
+      </div>
+    )
   }
 
   // Nobody logged in → show the login screen
@@ -59,6 +86,7 @@ function App() {
     <div className="min-h-screen bg-slate-100 p-8">
       <h1 className="text-3xl font-bold text-blue-600">Welcome, {currentUser.name}</h1>
       <p className="mt-2 text-slate-600">You are logged in as {currentUser.role}.</p>
+            <p className="mt-2 text-slate-600">There are {assignments.length} assignments in total.</p>
       <button
         onClick={handleLogout}
         className="mt-4 rounded bg-red-500 px-4 py-2 text-white"
