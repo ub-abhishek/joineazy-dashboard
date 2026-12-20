@@ -99,3 +99,47 @@ export default App                     // lets main.jsx import and show it
   - PARSE_ERROR "Expected corresponding JSX closing tag for 'p'" at App.jsx:5.
   I typed </p1> instead of </p>. JSX needs every tag closed with the exact
   same name. Read the file:line:column in the error first.
+
+  ## Step 5: Seed users + mock login (state)
+
+**What we did and why**
+- Made `src/data/users.js` with 2 admins and 5 students (seed data), each with
+  a unique id so other data can refer to users by id.
+- Built a login screen: click a user to log in, Log out to go back.
+- Used state (`useState`) to remember who is logged in.
+
+**Key code**
+```jsx
+import { useState } from "react"
+const [currentUser, setCurrentUser] = useState(null) // null = nobody logged in
+
+if (currentUser === null) {               // conditional rendering
+  return ( /* login screen */ )
+}
+
+{users.map((user) => (                    // turn each user into a button
+  <button
+    key={user.id}                          // unique key for list items
+    onClick={() => setCurrentUser(user)}   // log in as this user
+  >
+    {user.name} ({user.role})
+  </button>
+))}
+
+<button onClick={() => setCurrentUser(null)}>Log out</button>
+```
+
+**New terms**
+- Seed data: starting data written by hand.
+- State: data React remembers; changing it re-draws the component.
+- Setter (setCurrentUser): the only way to change state.
+- Hook: built-in function starting with `use` (useState gives memory).
+- Array destructuring: `const [a, b] = ...` names two returned values.
+- .map(): makes a new array by transforming each item (data → buttons).
+- key: unique id React needs on each item in a list.
+- onClick: click handler written directly on the element.
+- Conditional rendering: showing different JSX depending on state.
+- `{ }` in JSX: run JavaScript and show the result.
+
+**Known limitation (fixed next step)**
+- Refreshing logs me out because state lives only in memory.
