@@ -143,3 +143,49 @@ if (currentUser === null) {               // conditional rendering
 
 **Known limitation (fixed next step)**
 - Refreshing logs me out because state lives only in memory.
+
+## Step 6: Remember login with localStorage + useEffect
+
+**What we did and why**
+- State is wiped on refresh, so we also save the logged-in user's id in
+  localStorage, which survives refreshes.
+- On startup, useEffect reads the saved id and logs that user back in.
+- Added a loading state while checking storage.
+
+**Key code**
+```jsx
+const [isLoading, setIsLoading] = useState(true)   // checking storage?
+
+useEffect(() => {                                   // runs once after first draw
+  const savedId = localStorage.getItem("currentUserId")      // "s3" or null
+  if (savedId !== null) {
+    const savedUser = users.find((user) => user.id === savedId) // or undefined
+    if (savedUser !== undefined) setCurrentUser(savedUser)
+  }
+  setIsLoading(false)
+}, [])                                              // [] = run only once
+
+function handleLogin(user) {
+  setCurrentUser(user)                              // update screen
+  localStorage.setItem("currentUserId", user.id)    // remember
+}
+function handleLogout() {
+  setCurrentUser(null)
+  localStorage.removeItem("currentUserId")          // forget
+}
+```
+
+**New terms**
+- localStorage: browser storage per website that survives refreshes. Text only.
+- setItem / getItem / removeItem: save / read / delete a key.
+- Origin: protocol + host + port. Apps on the same localhost port share localStorage.
+- useEffect: hook that runs code after React draws the component.
+- Dependency array `[]`: when the effect re-runs; empty = once.
+- .find(): first item that matches, or undefined.
+- Loading state: what to show while data is being fetched.
+
+**Mistakes and fixes**
+- The login didn't survive a refresh. My App.jsx was still the old version:
+  the Step 6 code was never pasted in. Lesson: if nothing changes, check that
+  the new code is actually in the file and saved.
+- DevTools showed `token` and `user` keys from an older project on the same port.
