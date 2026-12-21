@@ -8,7 +8,7 @@ export function loadAssignments() {
   if (saved === null) {
     return seedAssignments
   }
-  return JSON.parse(saved)   // text → array (throws if the text is broken)
+  return JSON.parse(saved) // text → array (throws if the text is broken)
 }
 
 // Save the whole array as text.
