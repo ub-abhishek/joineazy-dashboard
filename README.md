@@ -2,7 +2,7 @@
 
 A responsive dashboard where **students** track and confirm their assignment submissions and **professors** create assignments and follow each student's progress. Built with **React** and **Tailwind CSS** for the Joineazy Frontend Intern Assignment (Task 1).
 
-- **Live demo:** https://YOUR-NETLIFY-LINK.netlify.app
+- **Live demo:** https://joineazy-dashboard-abhishek.netlify.app/
 - **Demo video:** YOUR-VIDEO-LINK
 
 ## Features
